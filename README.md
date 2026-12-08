@@ -34,7 +34,7 @@
 
 ## Run locally
 
-Use Flutter 3.29.3, pinned in [.fvmrc](.fvmrc). For Android, use JDK 17, SDK 35 and NDK 29.0.14206865. From the repository root:
+Use Flutter 3.47.9 (Dart 3.13), pinned in [.fvmrc](.fvmrc). For Android, use JDK 17, SDK 36 and NDK 29.0.14206865. Minimum deployment targets are Android 7.0 (API 24) and iOS 15. From the repository root:
 
 ```sh
 flutter pub get --enforce-lockfile
@@ -42,6 +42,8 @@ flutter analyze --no-pub
 flutter test --no-pub
 flutter build apk --debug --no-pub
 ```
+
+Flutter 3.47.9 preserves compatibility with the existing booking calendar. On Flutter 3.50, the standalone Material migration fails the booking widget test because the calendar still expects the older Material ancestor. Revisit Flutter 3.50 when that dependency is ready.
 
 The client needs a compatible spa API and a test account for authenticated flows. Subscription behavior needs the corresponding service and platform configuration. Use test services and data; those systems are not shipped with the client.
 
@@ -54,4 +56,4 @@ The client needs a compatible spa API and a test account for authenticated flows
 - Billing configuration is limited to the iOS subscription screen. Opening the app or running offline tests does not configure the vendor SDK.
 - [Shared framework](lib/base_project/package.dart) collects reusable view, API, theme, and localization pieces used by the feature layers.
 
-The [verification workflow](.github/workflows/flutter.yml) checks the lockfile, enforces whole-app analysis with warnings and lints treated as failures, runs offline tests, and builds a debug APK without signing credentials. The [sign-in smoke test](test/widget_test.dart) opens the real app router without calling the API or billing SDK. Use `flutter run` on a configured emulator or device for interactive testing. No live spa API, billing, device, or release acceptance is implied.
+The [verification workflow](.github/workflows/flutter.yml) checks the lockfile, enforces whole-app analysis with warnings and lints treated as failures, runs offline tests, and builds an Android debug APK and an iOS simulator app without signing credentials. The [sign-in smoke test](test/widget_test.dart) opens the real app router without calling the API or billing SDK. Use `flutter run` on a configured emulator or device for interactive testing. No live spa API, billing, device, or release acceptance is implied.

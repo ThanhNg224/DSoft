@@ -52,7 +52,21 @@ jobs:
         run: |
           sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)"
           test -x "$sdkmanager"
-          "$sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;29.0.14206865"
+          "$sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865"
       - run: flutter pub get --enforce-lockfile
       - run: flutter build apk --debug --no-pub
       - run: test -s build/app/outputs/flutter-apk/app-debug.apk
+
+  ios:
+    name: Build iOS simulator app
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build ios --debug --simulator --no-pub
+      - run: test -s build/ios/iphonesimulator/Runner.app/Runner
