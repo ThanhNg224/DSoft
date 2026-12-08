@@ -28,6 +28,7 @@ android {
     }
 
     defaultConfig {
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         applicationId "info.dsoft.app"
         minSdk flutter.minSdkVersion
         targetSdk flutter.targetSdkVersion
@@ -71,4 +72,9 @@ android {
 
 flutter {
     source "../.."
+}
+
+dependencies {
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.test:runner:1.7.0'
 }

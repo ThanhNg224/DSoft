@@ -1,27 +1,19 @@
 package info.dsoft.app
 
-import android.media.MediaScannerConnection
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.StandardMethodCodec
 
-class MainActivity: FlutterActivity() {
-    private val chanel = "com.dsoft/save_image"
-    private val scanFileMethod = "scanFile"
-    private val path = "path"
-
-    override fun configureFlutterEngine(flutterEngine: io.flutter.embedding.engine.FlutterEngine) {
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, chanel).setMethodCallHandler { call, result ->
-            if (call.method == scanFileMethod) {
-                val path = call.argument<String>(path)
-                if (path != null) {
-                    MediaScannerConnection.scanFile(this, arrayOf(path), null, null)
-                    result.success(null)
-                } else {
-                    result.error("NO_PATH", "Path is null", null)
-                }
-            }
-        }
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(
+            messenger,
+            QrGalleryChannel.NAME,
+            StandardMethodCodec.INSTANCE,
+            messenger.makeBackgroundTaskQueue(),
+        ).setMethodCallHandler(QrGalleryChannel(applicationContext))
     }
 }
