@@ -1,36 +1,40 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:spa_project/features/booking/domain/booking_repository.dart';
 
-import 'package:spa_project/base_project/package.dart';
-import 'package:spa_project/model/response/model_list_book.dart' as list_book;
-import 'package:spa_project/model/response/model_list_book_calendar.dart' as list_calendar;
-
-part 'book_event.dart';
 part 'book_state.dart';
 
-class BookBloc extends Bloc<BookEvent, BookState> {
-  BookBloc() : super(InitBookState(
-      focusedDay: DateTime.now(),
-      selectedDay: DateTime.now(),
-  )) {
-    on<ChangeViewBookEvent>((event, emit) {
-      emit(state.copyWith(isShowViewTypeList: event.isShowViewTypeList));
-    });
-    on<GetListBookEvent>((event, emit) {
-      emit(state.copyWith(listBook: event.response));
-    });
-    on<GetListBookCalendarEvent>((event, emit) {
-      emit(state.copyWith(
-        listCalendar: event.response,
-        events: event.events
-      ));
-    });
-    on<HandleCalenderBookEvent>((event, emit) {
-      emit(state.copyWith(
-        selectedDay: event.selectedDay,
-        focusedDay: event.focusedDay
-      ));
-    });
-    on<SetTitleCalendarBookEvent>((event, emit) {
-      emit(state.copyWith(titleCalendar: event.title));
-    });
+class BookBloc extends Cubit<BookState> {
+  BookBloc(this._repository, {DateTime? today})
+    : super(BookState.initial(today ?? DateTime.now()));
+
+  final BookingRepository _repository;
+  int _generation = 0;
+
+  /// Silent refresh retains earlier data; a shop change clears it immediately.
+  Future<void> load({required bool reset}) async {
+    final generation = ++_generation;
+    emit(state.loading(reset: reset));
+    try {
+      final snapshot = await _repository.load();
+      if (!isClosed && generation == _generation) {
+        emit(state.loaded(snapshot));
+      }
+    } catch (failure) {
+      if (!isClosed && generation == _generation) {
+        final kind =
+            failure is BookingFailure
+                ? failure.kind
+                : BookingFailureKind.unexpected;
+        emit(state.failed(kind));
+      }
+    }
   }
+
+  void toggleView() => emit(state.withView(!state.isShowViewTypeList));
+
+  void selectDay(DateTime selectedDay, DateTime focusedDay) =>
+      emit(state.withDay(selectedDay, focusedDay));
+
+  void focusDay(DateTime focusedDay) =>
+      emit(state.withDay(state.selectedDay, focusedDay));
 }
