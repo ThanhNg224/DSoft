@@ -12,12 +12,10 @@ import 'package:spa_project/view/multi_view/multi_view_screen.dart';
 class LoginController extends BaseController {
   LoginController(
     super.context, {
-    required SessionStore session,
-    required SignInRepository signIn,
-    required Future<Result<ModelListSpa>> Function() loadWorkspaces,
-  }) : _session = session,
-       _signIn = signIn,
-       _loadWorkspaces = loadWorkspaces;
+    required this._session,
+    required this._signIn,
+    required this._loadWorkspaces,
+  });
 
   final SessionStore _session;
   final SignInRepository _signIn;
@@ -127,9 +125,8 @@ class LoginController extends BaseController {
       // The chosen workspace, if any, remains usable when loading fails.
     }
     if (!context.mounted) return false;
-    if (response case Success<ModelListSpa>(
-      :final value,
-    ) when value.code == Result.isOk) {
+    if (response case Success<ModelListSpa>(:final value)
+        when value.code == Result.isOk) {
       final workspaces = value.data ?? [];
       onSaveListSpa(listSpa: workspaces);
       if (workspaces.length == 1) {
