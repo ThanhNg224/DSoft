@@ -1,6 +1,5 @@
 package info.dsoft.app
 
-import android.annotation.TargetApi
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.BitmapFactory
@@ -9,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -42,7 +42,7 @@ internal class QrGalleryChannel(private val context: Context) : MethodChannel.Me
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.Q)
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun saveWithMediaStore(bytes: ByteArray, image: ImageFormat) {
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "DSoft-QR-${UUID.randomUUID()}.${image.extension}")
