@@ -6,8 +6,10 @@ class LoginEvent {
   String? validateNumber;
   String? validatePassword;
   LoginEvent({
-    this.isShowPassWork, this.scrolling,
-    this.validatePassword, this.validateNumber
+    this.isShowPassWork,
+    this.scrolling,
+    this.validatePassword,
+    this.validateNumber,
   });
 }
 
@@ -22,12 +24,17 @@ class SetScrollingEvent extends LoginEvent {
 }
 
 class SetValidateEvent extends LoginEvent {
-  SetValidateEvent({
-    String? validateNum, String? validatePass
-  }) : super(validateNumber: validateNum, validatePassword: validatePass);
+  SetValidateEvent({String? validateNum, String? validatePass})
+    : super(validateNumber: validateNum, validatePassword: validatePass);
 }
 
 class RememberMeLoginEvent extends LoginEvent {
   bool isRememberMe;
   RememberMeLoginEvent(this.isRememberMe);
+}
+
+class LoginSubmittingChanged extends LoginEvent {
+  LoginSubmittingChanged(this.isSubmitting);
+
+  final bool isSubmitting;
 }

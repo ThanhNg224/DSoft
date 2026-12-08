@@ -1,16 +1,12 @@
 import 'package:spa_project/base_project/package.dart';
 import 'package:spa_project/model/common/model_payment_method.dart';
 import 'package:spa_project/model/response/model_list_staff.dart';
-import 'package:spa_project/view/debt_management/debt_add_collection/debt_add_collection_controller.dart';
 
 class DebtAddCollectionCubit extends Cubit<DebtAddCollectionState> {
-  DebtAddCollectionCubit() : super(DebtAddCollectionState(
+  DebtAddCollectionCubit(Data initialStaff) : super(DebtAddCollectionState(
     dateTimeValue: DateTime.now(),
     chosePaymentMethod: ModelPaymentMethod.listPaymentMethod[0],
-    choseStaff: Data(
-      name: findController<DebtAddCollectionController>().os.modelMyInfo?.data?.name,
-      id: findController<DebtAddCollectionController>().os.modelMyInfo?.data?.id
-    )
+    choseStaff: initialStaff
   ));
 
   void getListStaffDebtAddCollection(List<Data> listStaff)

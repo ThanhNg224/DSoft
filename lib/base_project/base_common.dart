@@ -1,3 +1,4 @@
+import 'package:spa_project/features/session/data/stored_session.dart';
 import 'package:spa_project/base_project/package.dart';
 
 mixin BaseCommon {
@@ -10,10 +11,10 @@ mixin BaseCommon {
   static ColorUi get initColor => ColorUi();
 
   void saveToken(String value) {
-    Global.setString(MyConfig.tokenStringKey, value);
+    const StoredSession().saveToken(value);
   }
 
-  void clearToken() => Global.setString(MyConfig.tokenStringKey, "");
+  void clearToken() => const StoredSession().saveToken("");
 
 }
 

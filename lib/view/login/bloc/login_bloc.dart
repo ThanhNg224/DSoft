@@ -1,4 +1,3 @@
-
 import 'package:spa_project/base_project/package.dart';
 
 part 'login_state.dart';
@@ -16,10 +15,15 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(state.copyWith(scrolling: event.scrolling));
     });
     on<SetValidateEvent>((event, emit) {
-      emit(state.copyWith(
-        validatePassword: event.validatePassword,
-        validateNumber: event.validateNumber
-      ));
+      emit(
+        state.copyWith(
+          validatePassword: event.validatePassword,
+          validateNumber: event.validateNumber,
+        ),
+      );
+    });
+    on<LoginSubmittingChanged>((event, emit) {
+      emit(state.copyWith(isSubmitting: event.isSubmitting));
     });
     on<RememberMeLoginEvent>((event, emit) {
       emit(state.copyWith(rememberMe: event.isRememberMe));

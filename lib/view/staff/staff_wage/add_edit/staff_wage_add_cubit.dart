@@ -4,16 +4,12 @@ import 'package:spa_project/model/response/model_list_staff.dart' as staff;
 import 'package:spa_project/model/response/model_staff_bonus.dart' as bonus;
 import 'package:spa_project/model/response/model_time_sheet.dart' as time_sheet;
 
-import 'staff_wage_add_controller.dart';
 
 class StaffWageAddCubit extends Cubit<StaffWageAddState> {
-  StaffWageAddCubit() : super(StaffWageAddState(
+  StaffWageAddCubit(staff.Data initialStaff) : super(StaffWageAddState(
     dateTimeValue: DateTime.now(),
     dayWage: DateTime.now(),
-    choseStaff: staff.Data(
-      name: findController<StaffWageAddController>().os.modelMyInfo?.data?.name,
-      id: findController<StaffWageAddController>().os.modelMyInfo?.data?.id
-    )
+    choseStaff: initialStaff
   ));
 
   void changeDateTimeStaffWageAdd(DateTime dateTime)

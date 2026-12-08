@@ -1,15 +1,18 @@
 import 'dart:async';
-import 'dart:developer' as dev;
 
-import 'package:spa_project/base_project/api/dev_logger.dart';
+import 'package:spa_project/features/session/domain/session.dart';
 import 'package:spa_project/base_project/package.dart';
 
 class ServiceNetwork {
+  ServiceNetwork({
+    required String baseUrl,
+    required SessionStore session,
+    Dio? client,
+  }) : _session = session,
+       _dio = client ?? Dio(BaseOptions(baseUrl: baseUrl));
+
+  final SessionStore _session;
   final Dio _dio;
-  final String baseUrl;
-  ServiceNetwork({required this.baseUrl}) : _dio = Dio(BaseOptions(baseUrl: baseUrl)) {
-    _dio.interceptors.add(DevLogger());
-  }
 
   final Duration _duration = const Duration(seconds: 11);
 
@@ -21,23 +24,24 @@ class ServiceNetwork {
     required T Function(dynamic) fromJson,
   }) async {
     try {
-      final response = await _dio.request(
-        endpoint,
-        data: data,
-        queryParameters: query,
-        options: Options(method: method),
-      ).timeout(_duration);
+      final response = await _dio
+          .request(
+            endpoint,
+            data: data,
+            queryParameters: query,
+            options: Options(method: method),
+          )
+          .timeout(_duration);
       return _handleResponse<T>(response, fromJson);
     } on TimeoutException {
       return Failure<T>(Result.isTimeOut);
     } on DioException catch (dioException) {
-      if(dioException.type == DioExceptionType.connectionError) {
+      if (dioException.type == DioExceptionType.connectionError) {
         return Failure<T>(Result.isNotConnect);
       } else {
         return Failure<T>(Result.isDueServer);
       }
-    } catch (e) {
-      dev.log(e.toString(), name: "isError");
+    } catch (_) {
       return Failure<T>(Result.isError);
     }
   }
@@ -59,7 +63,7 @@ class ServiceNetwork {
     required String endpoint,
     Map<String, dynamic>? data,
     required T Function(dynamic) fromJson,
-    bool withToken = false
+    bool withToken = false,
   }) {
     return _request<T>(
       endpoint: endpoint,
@@ -73,7 +77,7 @@ class ServiceNetwork {
     required String endpoint,
     Map<String, dynamic>? data,
     required T Function(dynamic) fromJson,
-    bool withToken = false
+    bool withToken = false,
   }) {
     return _request<T>(
       endpoint: endpoint,
@@ -88,7 +92,7 @@ class ServiceNetwork {
     Map<String, dynamic>? query,
     Map<String, dynamic>? data,
     required T Function(dynamic) fromJson,
-    bool withToken = false
+    bool withToken = false,
   }) {
     return _request<T>(
       endpoint: endpoint,
@@ -99,7 +103,10 @@ class ServiceNetwork {
     );
   }
 
-  Result<T> _handleResponse<T>(Response response, T Function(dynamic)? fromJson) {
+  Result<T> _handleResponse<T>(
+    Response response,
+    T Function(dynamic)? fromJson,
+  ) {
     if (response.statusCode == 200) {
       if (fromJson == null) return Success<T>(null as T);
       final data = response.data;
@@ -109,19 +116,14 @@ class ServiceNetwork {
     }
   }
 
-  Map<String, dynamic>? _insertToken(bool withToken, Map<String, dynamic>? data) {
-    final token = Global.getString(MyConfig.tokenStringKey);
-    // if (withToken) {
-    //   data = {...?data, MyConfig.tokenStringKey: token};
-    //   dev.log("USE TOKEN: $token", name: MyConfig.appName);
-    // }
-    data = {...?data, 'id_spa': Utilities.getIdSpaDefault};
-    if (withToken) {
-      data[MyConfig.tokenStringKey] = token;
-      dev.log("USE TOKEN: $token", name: MyConfig.appName);
-    }
-    return data;
-  }
+  Map<String, dynamic> _insertToken(
+    bool withToken,
+    Map<String, dynamic>? data,
+  ) => {
+    ...?data,
+    'id_spa': _session.workspaceId,
+    if (withToken) MyConfig.tokenStringKey: _session.token,
+  };
 
   Future<Result<T>> postFormData<T>({
     required String endpoint,
@@ -131,17 +133,17 @@ class ServiceNetwork {
   }) async {
     try {
       if (withToken) {
-        final token = Global.getString(MyConfig.tokenStringKey);
-        data.fields.add(MapEntry(MyConfig.tokenStringKey, token));
-        data.fields.add(MapEntry('id_spa', Utilities.getIdSpaDefault.toString()));
-        dev.log("USE TOKEN: $token", name: MyConfig.appName);
+        data.fields.add(MapEntry(MyConfig.tokenStringKey, _session.token));
+        data.fields.add(MapEntry('id_spa', _session.workspaceId.toString()));
       }
 
-      final response = await _dio.post(
-        endpoint,
-        data: data,
-        options: Options(contentType: 'multipart/form-data'),
-      ).timeout(_duration);
+      final response = await _dio
+          .post(
+            endpoint,
+            data: data,
+            options: Options(contentType: 'multipart/form-data'),
+          )
+          .timeout(_duration);
 
       return _handleResponse<T>(response, fromJson);
     } on TimeoutException {
@@ -152,8 +154,7 @@ class ServiceNetwork {
       } else {
         return Failure<T>(Result.isDueServer);
       }
-    } catch (e) {
-      dev.log(e.toString(), name: "isError");
+    } catch (_) {
       return Failure<T>(Result.isError);
     }
   }

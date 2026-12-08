@@ -1,3 +1,4 @@
+import 'package:spa_project/features/session/data/stored_session.dart';
 import 'dart:convert';
 
 import 'package:spa_project/base_project/package.dart';
@@ -40,7 +41,7 @@ class ChoseSpaController extends BaseController<String> with Repository {
 
   void onAgree() {
     if(dataChose != null) {
-      Global.setString(Constant.defaultSpa, jsonEncode(dataChose));
+      const StoredSession().selectWorkspace(jsonEncode(dataChose));
       // if(args == fromLogin) pushNameRemoteAll(MultiViewScreen.router);
       // if(args == fromProfile) pop();
       if(args == fromProfile) {
