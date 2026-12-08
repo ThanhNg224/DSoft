@@ -2,9 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:spa_project/base_project/package.dart';
 
 enum StatusSnackBar {
-  SUCCESS,
-  FAILURE,
-  WARNING
+  success,
+  failure,
+  warning
 }
 
 mixin PopupOverlay {
@@ -32,37 +32,37 @@ mixin PopupOverlay {
 
   void successSnackBar({String? message}) => _PopupOverlay._snackBar(
       context: context,
-      status: StatusSnackBar.SUCCESS,
+      status: StatusSnackBar.success,
       message: message ?? ""
   );
 
   static void $SuccessSnackBar(BuildContext context, {String? message}) => _PopupOverlay._snackBar(
       context: context,
-      status: StatusSnackBar.SUCCESS,
+      status: StatusSnackBar.success,
       message: message ?? ""
   );
 
   void errorSnackBar({String? message}) => _PopupOverlay._snackBar(
       context: context,
-      status: StatusSnackBar.FAILURE,
+      status: StatusSnackBar.failure,
       message: message ?? ""
   );
 
   static void $ErrorSnackBar(BuildContext context, {String? message}) => _PopupOverlay._snackBar(
       context: context,
-      status: StatusSnackBar.FAILURE,
+      status: StatusSnackBar.failure,
       message: message ?? ""
   );
 
   void warningSnackBar({String? message}) => _PopupOverlay._snackBar(
       context: context,
-      status: StatusSnackBar.WARNING,
+      status: StatusSnackBar.warning,
       message: message ?? ""
   );
 
   static void $WarningSnackBar(BuildContext context, {String? message}) => _PopupOverlay._snackBar(
       context: context,
-      status: StatusSnackBar.WARNING,
+      status: StatusSnackBar.warning,
       message: message ?? ""
   );
 
@@ -250,17 +250,17 @@ class _PopupOverlay {
     IconData icon = Icons.check_circle;
 
     switch(status) {
-      case StatusSnackBar.FAILURE:
+      case StatusSnackBar.failure:
         color = MyColor.red;
         title = "Thất bại";
         icon = Icons.error;
         break;
-      case StatusSnackBar.WARNING:
+      case StatusSnackBar.warning:
         color = const Color(0xFFFAA134);
         title = "";
         icon = Icons.warning_rounded;
         break;
-      case StatusSnackBar.SUCCESS:
+      case StatusSnackBar.success:
         color = MyColor.green;
         title = "Thành công";
         icon = Icons.check_circle;

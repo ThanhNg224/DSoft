@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:developer' as dev;
-import 'dart:io';
 
 import 'package:spa_project/base_project/api/dev_logger.dart';
 import 'package:spa_project/base_project/package.dart';
@@ -112,15 +110,15 @@ class ServiceNetwork {
   }
 
   Map<String, dynamic>? _insertToken(bool withToken, Map<String, dynamic>? data) {
-    final token = Global.getString(MyConfig.TOKEN_STRING_KEY);
+    final token = Global.getString(MyConfig.tokenStringKey);
     // if (withToken) {
-    //   data = {...?data, MyConfig.TOKEN_STRING_KEY: token};
-    //   dev.log("USE TOKEN: $token", name: MyConfig.APP_NAME);
+    //   data = {...?data, MyConfig.tokenStringKey: token};
+    //   dev.log("USE TOKEN: $token", name: MyConfig.appName);
     // }
     data = {...?data, 'id_spa': Utilities.getIdSpaDefault};
     if (withToken) {
-      data[MyConfig.TOKEN_STRING_KEY] = token;
-      dev.log("USE TOKEN: $token", name: MyConfig.APP_NAME);
+      data[MyConfig.tokenStringKey] = token;
+      dev.log("USE TOKEN: $token", name: MyConfig.appName);
     }
     return data;
   }
@@ -133,10 +131,10 @@ class ServiceNetwork {
   }) async {
     try {
       if (withToken) {
-        final token = Global.getString(MyConfig.TOKEN_STRING_KEY);
-        data.fields.add(MapEntry(MyConfig.TOKEN_STRING_KEY, token));
+        final token = Global.getString(MyConfig.tokenStringKey);
+        data.fields.add(MapEntry(MyConfig.tokenStringKey, token));
         data.fields.add(MapEntry('id_spa', Utilities.getIdSpaDefault.toString()));
-        dev.log("USE TOKEN: $token", name: MyConfig.APP_NAME);
+        dev.log("USE TOKEN: $token", name: MyConfig.appName);
       }
 
       final response = await _dio.post(

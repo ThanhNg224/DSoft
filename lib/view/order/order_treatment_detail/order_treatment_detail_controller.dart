@@ -166,12 +166,12 @@ class OrderTreatmentDetailController extends BaseController<int> with Repository
 
   void _onUseServiceAction(int? idService) async {
     final state = onTriggerEvent<OrderTreatmentDetailCubit>().state;
-    if(state.choseBed == null && state.choseStaff == null) return warningSnackBar(message: "Vui lòng chọn nhân viên và giường & phòng");
+    if(state.choseBed == null && state.choseStaff.id == null) return warningSnackBar(message: "Vui lòng chọn nhân viên và giường & phòng");
     loadingFullScreen();
     final response = await addUserServiceAPI(ReqUseCombo(
         id: args,
         time: DateTime.now().formatDateTime(format: "HH:mm dd/MM/yyyy"),
-        idStaff: state.choseStaff?.id,
+        idStaff: state.choseStaff.id,
         idBed: state.choseBed?.id,
         idService: idService
     ));

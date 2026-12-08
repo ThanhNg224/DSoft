@@ -12,8 +12,8 @@ void main() async {
   Utilities.initSplash();
   await Global.load();
   WidgetsFlutterBinding.ensureInitialized();
-  await Purchases.setDebugLogsEnabled(true);
-  await Purchases.setup('appl_DNOfOwCSmZqeNiajLgeMTIxiCqS');
+  await Purchases.setLogLevel(LogLevel.info);
+  await Purchases.configure(PurchasesConfiguration('appl_DNOfOwCSmZqeNiajLgeMTIxiCqS'));
   runApp(const MultiBloc(child: MyApp()));
 }
 
@@ -42,11 +42,11 @@ class MyApp extends StatelessWidget {
         ),
       ),
       onGenerateRoute: AppRouter.generateRoute,
-      // initialRoute: Global.getString(MyConfig.TOKEN_STRING_KEY).isEmpty
+      // initialRoute: Global.getString(MyConfig.tokenStringKey).isEmpty
       //     ? LoginScreen.router
       //     : MultiViewScreen.router
       initialRoute: (){
-        if(Global.getString(MyConfig.TOKEN_STRING_KEY).isEmpty) return LoginScreen.router;
+        if(Global.getString(MyConfig.tokenStringKey).isEmpty) return LoginScreen.router;
         if(Global.getString(Constant.defaultSpa).isEmpty) return ChoseSpaScreen.router;
         return MultiViewScreen.router;
       }()

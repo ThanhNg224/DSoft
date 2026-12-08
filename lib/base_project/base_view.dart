@@ -6,7 +6,7 @@ import 'package:spa_project/base_project/screen_state.dart';
 
 
 /// function [findController] used to find the initialized controller to use the functions in it
-/// Example: findController<ExampleController>().getFunction();
+/// Example: `findController<ExampleController>().getFunction()`;
 
 T findController<T extends BaseController>() {
   final controller = BaseView._controllers[T];
@@ -48,7 +48,7 @@ class _BaseViewState<T extends BaseController> extends State<BaseView<T>> {
     BaseView._contexts[T] = context;
     BaseView._os[T] = context.read<BaseBloc>().state;
     _create(context);
-    log("CREATED CONTROLLER: ${T.toString()}", name: MyConfig.APP_NAME);
+    log("CREATED CONTROLLER: ${T.toString()}", name: MyConfig.appName);
   }
 
   void _create(BuildContext context) {
@@ -62,7 +62,7 @@ class _BaseViewState<T extends BaseController> extends State<BaseView<T>> {
     BaseView._controllers.remove(T);
     BaseView._contexts.remove(T);
     BaseView._os.remove(T);
-    log("DISPOSE CONTROLLER: ${T.toString()}", name: MyConfig.APP_NAME);
+    log("DISPOSE CONTROLLER: ${T.toString()}", name: MyConfig.appName);
     super.dispose();
   }
 

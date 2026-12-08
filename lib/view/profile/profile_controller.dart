@@ -70,7 +70,6 @@ class ProfileController extends BaseController with Repository {
       listSpa = List.from(resultSpa); // <- cập nhật lại ở đây
     }
 
-    print("resultSpa: ${resultSpa.length}");
 
     if (listSpa.length == 1) {
       popupConfirm(

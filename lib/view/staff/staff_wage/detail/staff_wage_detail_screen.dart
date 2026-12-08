@@ -15,7 +15,6 @@ class StaffWageDetailScreen extends BaseView<StaffWageDetailController> {
   Widget zBuild() {
     return BlocBuilder<StaffWageDetailCubit, StaffWageDetailState>(
       builder: (context, state) {
-        print(state.data?.status);
         return Scaffold(
           backgroundColor: MyColor.softWhite,
           appBar: const WidgetAppBar(title: "Chi tiết bảng lương nhân viên"),
