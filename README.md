@@ -50,6 +50,8 @@ The client needs a compatible spa API and a test account for authenticated flows
 - [Startup](lib/main.dart) selects login, spa selection, or the main workspace from locally stored state.
 - [Routes](lib/router/app_part.dart) and [shared providers](lib/common/multi_bloc.dart) connect screens to their BLoCs and Cubits.
 - [Booking](lib/features/booking) uses a pure snapshot/repository and a legacy API adapter. The [booking screen](lib/view/book) injects that repository through its state controller; offline tests cover retry, calendar and list views, and shop changes.
+- [Session](lib/features/session) separates sign-in outcomes from HTTP models and adapts the existing local session keys. Startup selects a route from typed session state; authenticated transport reads workspace/token from its injected session.
+- Billing configuration is limited to the iOS subscription screen. Opening the app or running offline tests does not configure the vendor SDK.
 - [Shared framework](lib/base_project/package.dart) collects reusable view, API, theme, and localization pieces used by the feature layers.
 
 The [verification workflow](.github/workflows/flutter.yml) checks the lockfile, enforces whole-app analysis with warnings and lints treated as failures, runs offline tests, and builds a debug APK without signing credentials. The [sign-in smoke test](test/widget_test.dart) opens the real app router without calling the API or billing SDK. Use `flutter run` on a configured emulator or device for interactive testing. No live spa API, billing, device, or release acceptance is implied.

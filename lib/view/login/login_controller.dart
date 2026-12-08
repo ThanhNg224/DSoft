@@ -2,21 +2,30 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:spa_project/base_project/package.dart';
-import 'package:spa_project/model/request/req_login.dart';
+import 'package:spa_project/features/session/domain/session.dart';
 import 'package:spa_project/model/response/model_list_spa.dart';
-import 'package:spa_project/model/response/model_user.dart';
 import 'package:spa_project/view/chose_spa/chose_spa_controller.dart';
 import 'package:spa_project/view/chose_spa/chose_spa_screen.dart';
 import 'package:spa_project/view/login/bloc/login_bloc.dart';
 import 'package:spa_project/view/multi_view/multi_view_screen.dart';
 
-class LoginController extends BaseController with Repository {
-  LoginController(super.context);
+class LoginController extends BaseController {
+  LoginController(
+    super.context, {
+    required SessionStore session,
+    required SignInRepository signIn,
+    required Future<Result<ModelListSpa>> Function() loadWorkspaces,
+  }) : _session = session,
+       _signIn = signIn,
+       _loadWorkspaces = loadWorkspaces;
 
-  TextEditingController cNumber = TextEditingController(text: Global.getString(Constant.myPhoneNumber));
+  final SessionStore _session;
+  final SignInRepository _signIn;
+  final Future<Result<ModelListSpa>> Function() _loadWorkspaces;
+  late final cNumber = TextEditingController(text: _session.rememberedPhone);
   TextEditingController cPassWork = TextEditingController();
   Timer? timer;
-  bool _isMoreSpa = false;
+  bool _submitting = false;
 
   late OnShowPassWord onShowPassWord = OnShowPassWord(this);
   late MonitorScroll monitorScroll = MonitorScroll(this);
@@ -40,7 +49,7 @@ class LoginController extends BaseController with Repository {
   }
 
   void _initStateRememberMe() {
-    if(Global.getString(Constant.myPhoneNumber).isNotEmpty) {
+    if (_session.rememberedPhone.isNotEmpty) {
       context.read<LoginBloc>().add(RememberMeLoginEvent(true));
     }
   }
@@ -48,82 +57,88 @@ class LoginController extends BaseController with Repository {
   bool _validate(String useName, String password) {
     String vaNumber = useName.isEmpty ? "Vui lòng nhập số điện thoại" : "";
     String vaPass = password.isEmpty ? "Vui lòng nhập mật khẩu" : "";
-    onTriggerEvent<LoginBloc>().add(SetValidateEvent(validateNum: vaNumber, validatePass: vaPass));
+    onTriggerEvent<LoginBloc>().add(
+      SetValidateEvent(validateNum: vaNumber, validatePass: vaPass),
+    );
     return vaNumber.isNotEmpty || vaPass.isNotEmpty;
   }
 
-  void onLogin(String useName, String passWord) async {
-    if(_validate(useName, passWord)) return;
-    loadingFullScreen();
-    final response = await loginAPI(ReqLogin(
-        phone: useName,
-        password: passWord,
-        tokenDevice: "flihwhef"
-    ));
-    hideLoading();
-    if(response is Success<ModelUser>) {
-      if(response.value.code == Result.isOk || response.value.code == 5) {
-        _loginSuccess(response);
-        return;
+  Future<void> onLogin(String phone, String password) async {
+    if (_submitting || _validate(phone, password)) return;
+    _submitting = true;
+    final bloc = context.read<LoginBloc>();
+    final remember = bloc.state.rememberMe;
+    bloc.add(LoginSubmittingChanged(true));
+    SignInResult outcome;
+    try {
+      outcome = await _signIn.signIn(phone: phone, password: password);
+    } catch (_) {
+      outcome = const SignInFailed(SignInFailureKind.unavailable);
+    }
+    try {
+      if (!context.mounted) return;
+      switch (outcome) {
+        case SignedIn(:final token):
+          await _completeSignIn(token, remember ? phone : '');
+        case SignInFailed(:final kind, :final transportCode):
+          if (transportCode != null) {
+            popup(content: Utilities.errorCodeWidget(transportCode));
+            return;
+          }
+          final message = switch (kind) {
+            SignInFailureKind.invalidCredentials =>
+              'Thông tin tài khoản không chính xác',
+            SignInFailureKind.inactive => 'Tài khoản chưa được kích hoạt',
+            SignInFailureKind.missingSession =>
+              'Không thể tạo phiên đăng nhập. Vui lòng thử lại.',
+            SignInFailureKind.unavailable =>
+              'Không thể đăng nhập. Vui lòng thử lại.',
+          };
+          popup(content: Utilities.errorMesWidget(message));
       }
-      if(response.value.code == 3) {
-        popup(content: Utilities.errorMesWidget("Thông tin tài khoản không chính xác"));
-      } else if(response.value.code == 4) {
-        popup(content: Utilities.errorMesWidget("Tài khoản chưa được kích hoạt"));
-      } else {
-        popup(content: Utilities.errorMesWidget("Đã có lỗi xảy ra, không đăng nhập được tài khoản $useName"));
-      }
-    } else if(response is Failure<ModelUser>) {
-      popup(content: Utilities.errorCodeWidget(response.errorCode));
+    } finally {
+      _submitting = false;
+      if (!bloc.isClosed) bloc.add(LoginSubmittingChanged(false));
     }
   }
 
-  void _loginSuccess(Success<ModelUser> response) async {
-    if(response.value.data?.token == null || response.value.data?.token == "") {
-      popupConfirm(
-          content: Utilities.errorMesWidget("Đây không phải lỗi của bạn, chúng tôi đang cố gắng giải quyết vấn đề này")
-      ).normal();
-      return;
-    }
-    final rememberMe = onTriggerEvent<LoginBloc>().state.rememberMe;
-    final token = response.value.data?.token ?? "";
+  Future<void> _completeSignIn(String token, String rememberedPhone) async {
     Utilities.dismissKeyboard();
-    if(token.isNotEmpty) saveToken(response.value.data!.token!);
-    if(rememberMe) {
-      Global.setString(Constant.myPhoneNumber, cNumber.text);
-    } else {
-      Global.setString(Constant.myPhoneNumber, "");
-    }
-    await getListSpa();
-    final jsonString = Global.getString(Constant.defaultSpa);
-    if (jsonString.isEmpty && _isMoreSpa) {
-      pushReplacementNamed(ChoseSpaScreen.router, args: ChoseSpaController.fromLogin);
+    _session.saveToken(token);
+    _session.rememberPhone(rememberedPhone);
+    final moreThanOne = await _fetchWorkspaces();
+    if (!context.mounted) return;
+    if (!_session.hasWorkspace && moreThanOne) {
+      pushReplacementNamed(
+        ChoseSpaScreen.router,
+        args: ChoseSpaController.fromLogin,
+      );
     } else {
       pushReplacementNamed(MultiViewScreen.router);
     }
-    successSnackBar(message: "Đăng nhập thành công");
+    successSnackBar(message: 'Đăng nhập thành công');
   }
 
-  Future<void> getListSpa() async {
-    final response = await listSpaAPI();
-    if(response is Success<ModelListSpa>) {
-      if(response.value.code == Result.isOk) {
-        final data = response.value.data ?? [];
-        onSaveListSpa(listSpa: data);
-        if(data.length == 1) {
-          Global.setString(Constant.defaultSpa, jsonEncode(data[0]));
-          _isMoreSpa = false;
-          return;
-        } else {
-          _isMoreSpa = true;
-        }
-      } else {
-        warningSnackBar(message: "Không thể lấy được danh sách cơ sở kinh doanh");
+  Future<bool> _fetchWorkspaces() async {
+    Result<ModelListSpa>? response;
+    try {
+      response = await _loadWorkspaces();
+    } catch (_) {
+      // The chosen workspace, if any, remains usable when loading fails.
+    }
+    if (!context.mounted) return false;
+    if (response case Success<ModelListSpa>(
+      :final value,
+    ) when value.code == Result.isOk) {
+      final workspaces = value.data ?? [];
+      onSaveListSpa(listSpa: workspaces);
+      if (workspaces.length == 1) {
+        _session.selectWorkspace(jsonEncode(workspaces.single));
       }
+      return workspaces.length != 1;
     }
-    if(response is Failure<ModelListSpa>) {
-      warningSnackBar(message: "Không thể lấy được danh sách cơ sở kinh doanh");
-    }
+    warningSnackBar(message: 'Không thể lấy được danh sách cơ sở kinh doanh');
+    return false;
   }
 }
 
@@ -155,7 +170,9 @@ class MonitorScroll {
       _internal.timer = Timer(const Duration(milliseconds: 200), () {
         isScrolling = false;
         if (isScrolling != lastState) {
-          _internal.context.read<LoginBloc>().add(SetScrollingEvent(isScrolling));
+          _internal.context.read<LoginBloc>().add(
+            SetScrollingEvent(isScrolling),
+          );
           lastState = isScrolling;
         }
       });

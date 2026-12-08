@@ -1,7 +1,17 @@
 part of 'app_part.dart';
 
 class AppRouter {
-  static Route<dynamic>? generateRoute(RouteSettings settings) {
+  static staff.Data _currentStaff(BuildContext context) {
+    final account = context.read<BaseBloc>().state.modelMyInfo?.data;
+    return staff.Data(name: account?.name, id: account?.id);
+  }
+
+  static Route<dynamic>? generateRoute(
+    RouteSettings settings, {
+    required SessionStore session,
+    required SignInRepository signIn,
+    required Future<Result<ModelListSpa>> Function() loadWorkspaces,
+  }) {
     switch (settings.name) {
 
       case LoginScreen.router:
@@ -10,7 +20,7 @@ class AppRouter {
             builder: (_) => BlocProvider(
               create: (_) => LoginBloc(),
               lazy: true,
-              child: const LoginScreen()
+              child: LoginScreen(session: session, signIn: signIn, loadWorkspaces: loadWorkspaces)
             ),
         );
 
@@ -423,7 +433,7 @@ class AppRouter {
         return CupertinoPageRoute(
           settings: settings,
           builder: (_) => BlocProvider(
-            create: (_) => DebtAddCollectionCubit(),
+            create: (context) => DebtAddCollectionCubit(_currentStaff(context)),
             child: const DebtAddCollectionScreen()
           ),
         );
@@ -432,7 +442,7 @@ class AppRouter {
         return CupertinoPageRoute(
           settings: settings,
           builder: (_) => BlocProvider(
-            create: (_) => StaffWageAddCubit(),
+            create: (context) => StaffWageAddCubit(_currentStaff(context)),
             child: const StaffWageAddScreen()
           ),
         );
@@ -450,7 +460,7 @@ class AppRouter {
         return CupertinoPageRoute(
           settings: settings,
           builder: (_) => BlocProvider(
-            create: (_) => BillCollectAddCubit(),
+            create: (context) => BillCollectAddCubit(_currentStaff(context)),
             child: const BillCollectAddScreen()
           ),
         );
@@ -459,7 +469,7 @@ class AppRouter {
         return CupertinoPageRoute(
           settings: settings,
           builder: (_) => BlocProvider(
-            create: (_) => BillSpendAddCubit(),
+            create: (context) => BillSpendAddCubit(_currentStaff(context)),
             child: const BillSpendAddScreen()
           ),
         );
@@ -468,7 +478,7 @@ class AppRouter {
         return CupertinoPageRoute(
           settings: settings,
           builder: (_) => BlocProvider(
-            create: (_) => OrderTreatmentDetailCubit(),
+            create: (context) => OrderTreatmentDetailCubit(_currentStaff(context)),
             child: const OrderTreatmentDetailScreen()
           ),
         );

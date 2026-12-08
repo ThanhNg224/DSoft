@@ -1,3 +1,4 @@
+import 'package:spa_project/features/session/data/stored_session.dart';
 import 'package:spa_project/base_project/api/service_network.dart';
 import 'package:spa_project/base_project/package.dart';
 import 'package:spa_project/model/request/req_a_e_partner.dart';

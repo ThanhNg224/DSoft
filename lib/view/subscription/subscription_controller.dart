@@ -26,20 +26,22 @@ class SubscriptionController extends BaseController with Repository {
   void getPackageForIOS() async {
     loadingFullScreen();
     setScreenState = screenStateLoading;
-    await _initPlatformState();
     try {
+      await _initPlatformState();
+      if (!context.mounted) return;
       Offerings offerings = await Purchases.getOfferings();
+      if (!context.mounted) return;
       if (offerings.current != null) {
         List<Package> availablePackages = offerings.current!.availablePackages;
         onTriggerEvent<SubscriptionCubit>().getListPackagesIOS(availablePackages);
       }
       setScreenState = screenStateOk;
       hideLoading();
-    } catch (e) {
+    } catch (_) {
+      if (!context.mounted) return;
+      errorWidget = Utilities.errorMesWidget("Đã có lỗi xảy ra, vui lòng thử lại");
       setScreenState = screenStateError;
       hideLoading();
-      errorWidget = Utilities.errorMesWidget("Đã có lỗi xảy ra, vui lòng thử lại");
-      throw ('Error fetch offerings: $e');
     }
   }
 
@@ -61,6 +63,7 @@ class SubscriptionController extends BaseController with Repository {
   Future<void> _initPlatformState() async {
     PurchasesConfiguration configuration;
     if (Platform.isIOS) {
+      await Purchases.setLogLevel(LogLevel.info);
       configuration = PurchasesConfiguration("appl_DNOfOwCSmZqeNiajLgeMTIxiCqS");
       await Purchases.configure(configuration);
     }

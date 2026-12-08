@@ -1,7 +1,7 @@
 part of 'repository_part.dart';
 
 mixin class Repository {
-  final ServiceNetwork _service = ServiceNetwork(baseUrl: MyConfig.baseUrl);
+  final ServiceNetwork _service = ServiceNetwork(baseUrl: MyConfig.baseUrl, session: const StoredSession());
 
   /// Đăng ký tài khoản
   Future<Result<ModelCreateMember>> createMemberAPI(ResCreateMember body) async {

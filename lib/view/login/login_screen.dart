@@ -1,3 +1,5 @@
+import 'package:spa_project/features/session/domain/session.dart';
+import 'package:spa_project/model/response/model_list_spa.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:spa_project/base_project/package.dart';
 import 'package:spa_project/view/forgot_password/forgot_password_screen.dart';
@@ -7,10 +9,16 @@ import 'package:spa_project/view/register/register_screen.dart';
 
 class LoginScreen extends BaseView<LoginController> {
   static const String router = '/LoginScreen';
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, required this.session, required this.signIn, required this.loadWorkspaces});
+
+  final SessionStore session;
+  final SignInRepository signIn;
+  final Future<Result<ModelListSpa>> Function() loadWorkspaces;
 
   @override
-  LoginController createController(BuildContext context)=> LoginController(context);
+  LoginController createController(BuildContext context) => LoginController(
+    context, session: session, signIn: signIn, loadWorkspaces: loadWorkspaces,
+  );
 
   @override
   Widget zBuild() {
@@ -78,8 +86,10 @@ class LoginScreen extends BaseView<LoginController> {
                     ]),
                   ),
                   WidgetButton(
-                    title: "Đăng nhập",
-                    onTap: ()=> controller.onLogin(controller.cNumber.text, controller.cPassWork.text)
+                    title: state.isSubmitting ? "Đang đăng nhập…" : "Đăng nhập",
+                    onTap: state.isSubmitting
+                        ? null
+                        : () => controller.onLogin(controller.cNumber.text, controller.cPassWork.text)
                   ),
                   const SizedBox(height: 22),
                   GestureDetector(

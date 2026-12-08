@@ -1,16 +1,12 @@
 import 'package:spa_project/base_project/package.dart';
 import 'package:spa_project/model/common/model_payment_method.dart';
 import 'package:spa_project/model/response/model_list_staff.dart' as staff;
-import 'package:spa_project/view/debt_management/bill_spend_add/bill_spend_add_controller.dart';
 
 class BillSpendAddCubit extends Cubit<BillSpendAddState> {
-  BillSpendAddCubit() : super(BillSpendAddState(
+  BillSpendAddCubit(staff.Data initialStaff) : super(BillSpendAddState(
     dateTimeValue: DateTime.now(),
     methodPayment: ModelPaymentMethod(name: "Tiền mặt", keyValue: "tien_mat"),
-    choseStaff: staff.Data(
-        name: findController<BillSpendAddController>().os.modelMyInfo?.data?.name,
-        id: findController<BillSpendAddController>().os.modelMyInfo?.data?.id
-    )
+    choseStaff: initialStaff
   ));
 
   void changeDateTimeBillSpendAdd(DateTime dateTime) {

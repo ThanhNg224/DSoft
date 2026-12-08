@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'package:spa_project/features/session/data/stored_session.dart';
 
 import 'package:flutter/cupertino.dart';
 import 'package:spa_project/base_project/package.dart';
@@ -204,7 +204,7 @@ class Utilities {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 10),
-              child: Text(spa.Data.fromJson(jsonDecode(Global.getString(Constant.defaultSpa))).name ?? "Chưa cập nhật")
+              child: Text(chosenSpa?.name ?? "Chưa cập nhật")
             ),
           ),
         ),
@@ -212,20 +212,11 @@ class Utilities {
     );
   }
 
-  static int? get getIdSpaDefault {
-    final spaString = Global.getString(Constant.defaultSpa);
-    if(spaString.isEmpty) return null;
-    final spaMap = jsonDecode(spaString);
-    final spaData = spa.Data.fromJson(spaMap);
-    return spaData.id;
-  }
+  static int? get getIdSpaDefault => const StoredSession().workspaceId;
 
   static spa.Data? get chosenSpa {
-    final spaString = Global.getString(Constant.defaultSpa);
-    if(spaString.isEmpty) return null;
-    final spaMap = jsonDecode(spaString);
-    final spaData = spa.Data.fromJson(spaMap);
-    return spaData;
+    final decoded = StoredSession.decodeWorkspace(const StoredSession().workspaceJson);
+    return decoded == null ? null : spa.Data.fromJson(decoded);
   }
 
 }

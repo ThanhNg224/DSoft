@@ -1,3 +1,4 @@
+import 'package:spa_project/features/session/data/stored_session.dart';
 import 'package:spa_project/base_project/bloc/base_bloc.dart';
 import 'package:spa_project/base_project/package.dart';
 import 'package:spa_project/model/response/model_list_spa.dart' as spa;
@@ -148,8 +149,7 @@ class LogOutService {
   void _logoutSuccess() {
     _internal.onResetMyInfo();
     _internal.successSnackBar(message: "Bạn vừa đăng xuất thành công");
-    _internal.clearToken();
-    Global.setString(Constant.defaultSpa, "");
+    const StoredSession().signOut();
     _internal.pushNameRemoteAll(LoginScreen.router);
   }
 }

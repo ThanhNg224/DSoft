@@ -4,15 +4,11 @@ import 'package:spa_project/model/response/model_detail_order_combo.dart';
 import 'package:spa_project/model/response/model_list_bed.dart' as bed;
 import 'package:spa_project/model/response/model_list_room.dart' as room;
 import 'package:spa_project/model/response/model_list_staff.dart' as staff;
-import 'package:spa_project/view/order/order_treatment_detail/order_treatment_detail_controller.dart';
 
 class OrderTreatmentDetailCubit extends Cubit<OrderTreatmentDetailState> {
-  OrderTreatmentDetailCubit() : super(OrderTreatmentDetailState(
+  OrderTreatmentDetailCubit(staff.Data initialStaff) : super(OrderTreatmentDetailState(
     detail: ModelDetailOrderCombo(),
-    choseStaff: staff.Data(
-      name: findController<OrderTreatmentDetailController>().os.modelMyInfo?.data?.name,
-      id: findController<OrderTreatmentDetailController>().os.modelMyInfo?.data?.id,
-    )
+    choseStaff: initialStaff
   ));
 
   void getDetailOrderComboDetail(ModelDetailOrderCombo? data)
