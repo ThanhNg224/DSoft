@@ -4,12 +4,8 @@ import 'package:spa_project/features/session/domain/session.dart';
 import 'package:spa_project/base_project/package.dart';
 
 class ServiceNetwork {
-  ServiceNetwork({
-    required String baseUrl,
-    required SessionStore session,
-    Dio? client,
-  }) : _session = session,
-       _dio = client ?? Dio(BaseOptions(baseUrl: baseUrl));
+  ServiceNetwork({required String baseUrl, required this._session, Dio? client})
+    : _dio = client ?? Dio(BaseOptions(baseUrl: baseUrl));
 
   final SessionStore _session;
   final Dio _dio;

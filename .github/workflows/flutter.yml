@@ -47,12 +47,61 @@ jobs:
         with:
           flutter-version-file: .fvmrc
           channel: stable
-      - name: Install pinned Android components
+      - name: Ensure Android SDK and NDK components
         shell: bash
         run: |
-          sdkmanager="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)"
-          test -x "$sdkmanager"
-          "$sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;29.0.14206865"
+          sdk="${ANDROID_HOME:?runner Android SDK is required}"
+          packages=()
+          test -s "$sdk/platforms/android-36/android.jar" || packages+=(platforms/android-36)
+          test -x "$sdk/build-tools/36.0.0/aapt" || packages+=(build-tools/36.0.0)
+          test -s "$sdk/ndk/29.0.14206865/source.properties" || packages+=(ndk/29.0.14206865)
+          if (( ${#packages[@]} )); then
+            archive="$RUNNER_TEMP/dsoft-android-tools.zip"
+            cli="$RUNNER_TEMP/dsoft-android-cli"
+            curl --fail --silent --show-error --location --retry 3 \
+              'https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip' \
+              --output "$archive"
+            echo "4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583  $archive" | sha256sum --check
+            unzip -q "$archive" -d "$cli"
+            "$cli/cmdline-tools/bin/android" --no-metrics --sdk="$sdk" sdk install "${packages[@]}"
+          fi
+          test -s "$sdk/platforms/android-36/android.jar"
+          test -x "$sdk/build-tools/36.0.0/aapt"
+          test -s "$sdk/ndk/29.0.14206865/source.properties"
+      - name: Verify Gradle wrapper integrity
+        run: |
+          echo "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13  android/gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
       - run: flutter pub get --enforce-lockfile
       - run: flutter build apk --debug --no-pub
-      - run: test -s build/app/outputs/flutter-apk/app-debug.apk
+      - name: Verify APK and packaged SDK support
+        run: |
+          apk=build/app/outputs/flutter-apk/app-debug.apk
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > "$RUNNER_TEMP/dsoft-apk-badging.txt"
+          grep -Fx "sdkVersion:'24'" "$RUNNER_TEMP/dsoft-apk-badging.txt"
+          grep -Fx "targetSdkVersion:'36'" "$RUNNER_TEMP/dsoft-apk-badging.txt"
+      - name: Run Android lint
+        working-directory: android
+        run: |
+          status=0
+          ./gradlew --no-daemon :app:lintDebug || status=$?
+          report=../build/app/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          if test -s "$report"; then cat "$report"; fi
+          exit "$status"
+
+  ios:
+    name: Build iOS simulator app
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build ios --debug --simulator --no-pub
+      - run: test -s build/ios/iphonesimulator/Runner.app/Runner
+      - name: Report tracked iOS source migrations
+        if: always()
+        run: git diff -- ios/Podfile ios/Flutter/AppFrameworkInfo.plist ios/Runner/Info.plist ios/Runner/AppDelegate.swift ios/Runner.xcodeproj/project.pbxproj ios/Runner.xcodeproj/xcshareddata
