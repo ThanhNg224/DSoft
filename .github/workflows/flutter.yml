@@ -82,7 +82,12 @@ jobs:
           grep -Fx "targetSdkVersion:'36'" "$RUNNER_TEMP/dsoft-apk-badging.txt"
       - name: Run Android lint
         working-directory: android
-        run: ./gradlew --no-daemon :app:lintDebug
+        run: |
+          status=0
+          ./gradlew --no-daemon :app:lintDebug || status=$?
+          report=../build/app/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          if test -s "$report"; then cat "$report"; fi
+          exit "$status"
 
   ios:
     name: Build iOS simulator app
@@ -97,3 +102,6 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter build ios --debug --simulator --no-pub
       - run: test -s build/ios/iphonesimulator/Runner.app/Runner
+      - name: Report tracked iOS source migrations
+        if: always()
+        run: git diff -- ios/Podfile ios/Flutter/AppFrameworkInfo.plist ios/Runner/Info.plist ios/Runner/AppDelegate.swift ios/Runner.xcodeproj/project.pbxproj ios/Runner.xcodeproj/xcshareddata
