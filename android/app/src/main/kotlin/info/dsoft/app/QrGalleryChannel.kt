@@ -25,12 +25,12 @@ internal class QrGalleryChannel(private val context: Context) : MethodChannel.Me
     }
 
     private fun save(bytes: ByteArray?, result: MethodChannel.Result) {
-        val image = bytes?.let { detectImage(it) }
-        if (bytes == null || image == null) {
-            result.error("INVALID_IMAGE", "Expected a supported image", null)
-            return
-        }
         try {
+            val image = bytes?.let { detectImage(it) }
+            if (bytes == null || image == null) {
+                result.error("INVALID_IMAGE", "Expected a supported image", null)
+                return
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveWithMediaStore(bytes, image)
                 result.success(true)
