@@ -1,108 +1,37 @@
-# DSoft – Spa Management Application  
+# DSoft
 
-## 📌 Overview  
-**DSoft** is a **Flutter-based spa & wellness center management application** designed to provide a **comprehensive business management solution**.  
-The system streamlines daily operations, from customer bookings to inventory management, ensuring spas can **focus on delivering great services while running their business efficiently**.  
-
----
-
-## ✨ Core Features  
-
-### 🔹 Business Management  
-- **Spa Management** – Create, edit, and manage multiple spa branches/locations.  
-- **Staff Management** – Add, edit, and assign staff to services or rooms.  
-- **Customer Management** – Maintain detailed customer profiles, including booking history and preferences.  
-- **Service Management** – Service catalog with add/edit options and flexible categorization.  
-- **Product Management** – Manage inventory and product catalog for retail sales.  
-- **Booking System** – Advanced room & treatment booking with scheduling support.  
-
-### 🔹 Financial Management  
-- **Order Management** – Process and track orders in real time.  
-- **Warehouse Management** – Inventory tracking with import/export history.  
-- **Debt Management** – Track outstanding debts and settlements.  
-- **Prepaid Cards** – Manage prepaid packages/cards for customers.  
-- **Statistical Reports** – Detailed analytics for sales, bookings, and performance.  
-
-### 🔹 Specialized Features  
-- **Room & Bed Management** – Visual layout of rooms and bed assignments.  
-- **Combo Treatments** – Manage package deals and promotions.  
-- **Subscription Management** – Recurring service subscriptions with automated handling.  
-- **Custom Categories** – Flexible tagging and categorization system.  
-
----
-
-## 🛠 Technical Architecture  
-
-### 🔹 Framework & Architecture  
-- **Frontend:** Flutter (Dart)  
-- **Architecture Pattern:** BLoC (Business Logic Component) with custom base classes  
-- **Project Structure:** Clean Architecture with separation of concerns  
-
-### 🔹 Base Framework  
-- Custom base classes (`base_controller.dart`, `base_view.dart`, `base_bloc.dart`)  
-- Centralized navigation system  
-- API service layer with integrated error handling  
-- Multi-language support  
-
-### 🔹 UI/UX Components  
-- Reusable widget library (buttons, inputs, charts, etc.)  
-- Custom theming system for branding consistency  
-- Responsive design for different devices  
-- Loading states & shimmer effects for smooth UX  
-
-### 🔹 Data & Storage  
-- **Repository Pattern** for data access & API handling  
-- Structured Request/Response models  
-- Local storage & caching for performance optimization  
-- Image handling & storage services  
-
-### 🔹 Authentication & Security  
-- User authentication system (Login / Register)  
-- Password management (Change / Forgot password flows)  
-- Token-based API security integration  
-
----
-
-## 🚀 Tech Stack  
-- **Language:** Dart  
-- **Framework:** Flutter  
-- **Architecture:** BLoC + Clean Architecture  
-- **Data Layer:** Repository Pattern  
-- **State Management:** Custom base BLoC classes  
-- **Storage:** Local cache + API integration  
-
----
-
-## 📊 Highlights  
-- Clean and scalable architecture for long-term maintainability  
-- Strong separation of concerns (UI, business logic, data layer)  
-- Highly reusable UI components and consistent theming  
-- Full suite of spa management features (bookings → warehouse → reports)  
-
----
-
-## 📸 Screenshots  
+**A Flutter workspace for spa and wellness operations.** Move from a customer booking to room assignment, service delivery, stock tracking, and reporting without changing apps.
 
 <p align="center">
-  <img src="https://github.com/user-attachments/assets/7a1e5913-7a52-4cef-bc0e-03ff805e0e3e" width="250"/>
-  <img src="https://github.com/user-attachments/assets/41cdfbe3-9825-4f53-b647-f889686d1eaf" width="250"/>
-  
+  <img src="https://github.com/user-attachments/assets/7a1e5913-7a52-4cef-bc0e-03ff805e0e3e" alt="DSoft app screenshot" width="238" />
+  <img src="https://github.com/user-attachments/assets/41cdfbe3-9825-4f53-b647-f889686d1eaf" alt="Another screen from the DSoft app" width="238" />
 </p>
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/ff959379-73ab-4646-b779-5d41c8acb2ff" width="250"/>
-  
-  <img src="https://github.com/user-attachments/assets/1db97ccb-dada-4b46-9f64-9adb4505acbf" width="250"/>
-</p>
+## Workflows in the app
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/e12e6584-5f60-4e54-9897-e5643451bbb1" width="250"/>
-  <img src="https://github.com/user-attachments/assets/23abcdcc-96b6-4676-a8df-96f03dfc12e4" width="250"/>
-  <img src="https://github.com/user-attachments/assets/b9861adb-422b-4940-92c0-823fb6fcf32b" width="250"/>
-</p>
+| Area | What the client covers |
+| --- | --- |
+| Daily operations | Spa selection, staff and customer records, appointment scheduling, room and bed assignment |
+| Service catalog | Treatments, categories, products, and treatment combinations |
+| Financial operations | Orders, warehouse movements, debts, prepaid cards, and report screens |
+| Account and setup | Sign-in, account flows, Vietnamese and English interfaces, and subscription integration |
 
-## Local development
+## Run locally
 
-This application requires Flutter, and a device/emulator configured for the app's service integrations.
+Install Flutter with a Dart version accepted by [the project manifest](pubspec.yaml), then configure an Android emulator or a supported device. From the repository root:
 
-From the repository root, use `flutter pub get` and then `flutter run` after setting up the target platform. Use `flutter analyze` for static checks. Generated Android `.cxx` files are not part of the source; Gradle rebuilds them locally.
+```sh
+flutter pub get
+flutter devices
+flutter run
+```
+
+The client needs a compatible spa API and a test account for authenticated flows. Subscription behavior needs the corresponding service and platform configuration. Use test services and data; those systems are not shipped with the client.
+
+## Code map
+
+- [Startup](lib/main.dart) selects login, spa selection, or the main workspace from locally stored state.
+- [Routes](lib/router/app_part.dart) and [shared providers](lib/common/multi_bloc.dart) connect screens to their BLoCs and Cubits.
+- [Shared framework](lib/base_project/package.dart) collects reusable view, API, theme, and localization pieces used by the feature layers.
+
+Use `flutter analyze` for a source check. The checked-in [counter test](test/widget_test.dart) is scaffold code, not a test of spa flows. No device, live API, or subscription acceptance result is implied by this README.
