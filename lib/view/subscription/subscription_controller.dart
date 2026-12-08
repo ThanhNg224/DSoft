@@ -144,16 +144,26 @@ class SubscriptionController extends BaseController with Repository {
     ));
   }
 
-  void onSaveImage(String? url) async {
+  bool _savingImage = false;
+
+  Future<void> onSaveImage(String? url) async {
+    if (_savingImage) return;
+    _savingImage = true;
     loadingFullScreen();
-    final result = await serviceSaveImage.saveImageGallery(url);
-    hideLoading();
-    if(!context.mounted) return;
+    final ResultSaveImage result;
+    try {
+      result = await serviceSaveImage.saveImageGallery(url);
+    } finally {
+      _savingImage = false;
+      if (context.mounted) hideLoading();
+    }
+    if (!context.mounted) return;
     if(result.notPermission) {
       popupConfirm(content: Text(result.message ?? "",
         style: TextStyles.def,
         textAlign: TextAlign.center,
       )).confirm(onConfirm: () => openAppSettings());
+      return;
     }
     if(result.isSuccess) {
       Utilities.openToast(context, result.message ?? "");
