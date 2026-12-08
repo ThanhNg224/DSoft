@@ -100,3 +100,9 @@ The system streamlines daily operations, from customer bookings to inventory man
   <img src="https://github.com/user-attachments/assets/23abcdcc-96b6-4676-a8df-96f03dfc12e4" width="250"/>
   <img src="https://github.com/user-attachments/assets/b9861adb-422b-4940-92c0-823fb6fcf32b" width="250"/>
 </p>
+
+## Local development
+
+This application requires Flutter, and a device/emulator configured for the app's service integrations.
+
+From the repository root, use `flutter pub get` and then `flutter run` after setting up the target platform. Use `flutter analyze` for static checks. Generated Android `.cxx` files are not part of the source; Gradle rebuilds them locally.
