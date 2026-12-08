@@ -46,7 +46,7 @@ class AppRouter {
               BlocProvider(create: (_) => HomeBloc(), lazy: true),
               BlocProvider(create: (_) => MultiViewBloc(), lazy: true),
               BlocProvider(create: (_) => CustomBloc(), lazy: true),
-              BlocProvider(create: (_) => BookBloc(), lazy: true),
+              BlocProvider(create: (_) => BookBloc(ApiBookingRepository(Repository())), lazy: true),
               BlocProvider(create: (_) => WidgetChartCubit(), lazy: true),
 
               BlocProvider(create: (_) => CustomCateCubit(), lazy: true),
@@ -114,7 +114,7 @@ class AppRouter {
         return CupertinoPageRoute(
             settings: settings,
             builder: (_) => BlocProvider(
-              create: (_) => BookBloc(),
+              create: (_) => BookBloc(ApiBookingRepository(Repository())),
               child: const BookScreen()
             ),
         );

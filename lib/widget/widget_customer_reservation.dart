@@ -72,7 +72,9 @@ class WidgetCustomerReservation extends StatelessWidget {
                 children: [
                   Row(children: [
                     ClipOval(
-                      child: CachedNetworkImage(
+                      child: avatar.trim().isEmpty
+                          ? Image.asset(MyImage.avatarNone, height: 35, width: 35, fit: BoxFit.cover)
+                          : CachedNetworkImage(
                         imageUrl: avatar,
                         height: 35, width: 35,
                         fit: BoxFit.cover,
