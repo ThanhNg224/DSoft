@@ -15,7 +15,7 @@ android {
     // ✅ Groovy KHÔNG dùng dấu '='
     namespace "info.dsoft.app"
     compileSdk 35
-    ndkVersion "29.0.13113456"
+    ndkVersion "29.0.14206865"
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
