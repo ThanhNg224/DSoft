@@ -7,6 +7,22 @@
   <img src="https://github.com/user-attachments/assets/41cdfbe3-9825-4f53-b647-f889686d1eaf" alt="Another screen from the DSoft app" width="238" />
 </p>
 
+<details>
+<summary>More DSoft screenshots</summary>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/ff959379-73ab-4646-b779-5d41c8acb2ff" alt="DSoft app screenshot 3" width="238" />
+  <img src="https://github.com/user-attachments/assets/1db97ccb-dada-4b46-9f64-9adb4505acbf" alt="DSoft app screenshot 4" width="238" />
+</p>
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/e12e6584-5f60-4e54-9897-e5643451bbb1" alt="DSoft app screenshot 5" width="210" />
+  <img src="https://github.com/user-attachments/assets/23abcdcc-96b6-4676-a8df-96f03dfc12e4" alt="DSoft app screenshot 6" width="210" />
+  <img src="https://github.com/user-attachments/assets/b9861adb-422b-4940-92c0-823fb6fcf32b" alt="DSoft app screenshot 7" width="210" />
+</p>
+
+</details>
+
 ## Workflows in the app
 
 | Area | What the client covers |
