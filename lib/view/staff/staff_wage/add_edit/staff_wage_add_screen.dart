@@ -114,24 +114,24 @@ class StaffWageAddScreen extends BaseView<StaffWageAddController> {
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   child: Text("Thông tin lương cơ bản", style: TextStyles.def.bold.size(18)),
                 ),
-                if(state.choseStaff != null) WidgetBoxColor(
+                if(state.choseStaff.id != null) WidgetBoxColor(
                   closed: ClosedEnd.start,
                   closedBot: ClosedEnd.end,
                   child: Column(
                     children: [
                       _itemInfoWage(
                           title: "Lương cứng:",
-                          data: state.choseStaff?.fixedSalary?.toCurrency(suffix: "đ") ?? "",
+                          data: state.choseStaff.fixedSalary?.toCurrency(suffix: "đ") ?? "",
                           icon: Icons.price_change_outlined
                       ),
                       _itemInfoWage(
                           title: "Trợ cấp:",
-                          data: state.choseStaff?.allowance?.toCurrency(suffix: "đ") ?? "",
+                          data: state.choseStaff.allowance?.toCurrency(suffix: "đ") ?? "",
                           icon: Icons.price_change_outlined
                       ),
                       _itemInfoWage(
                           title: "Tiền bảo hiểm:",
-                          data: state.choseStaff?.insurance?.toCurrency(suffix: "đ") ?? "",
+                          data: state.choseStaff.insurance?.toCurrency(suffix: "đ") ?? "",
                           icon: CupertinoIcons.checkmark_shield
                       ),
                       _itemInfoWage(
@@ -146,7 +146,7 @@ class StaffWageAddScreen extends BaseView<StaffWageAddController> {
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   child: Text("Thông tin thưởng phạt", style: TextStyles.def.bold.size(18)),
                 ),
-                if(state.choseStaff != null) WidgetBoxColor(
+                if(state.choseStaff.id != null) WidgetBoxColor(
                   closed: ClosedEnd.start,
                   closedBot: ClosedEnd.end,
                   child: Column(

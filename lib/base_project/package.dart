@@ -1,4 +1,3 @@
-library spa_project_base;
 
 export 'package:flutter/material.dart';
 export 'package:flutter_bloc/flutter_bloc.dart';

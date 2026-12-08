@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 enum ScreenStateEnum {
-  ERROR,
-  LOADING,
-  OK
+  error,
+  loading,
+  ok
 }
 
 /// State of screen wait screen [Loading], success screen [OK], error screen [Error]
@@ -11,10 +11,10 @@ enum ScreenStateEnum {
 /// Ex: setScreenState = screenStateLoading;
 /// Ex: setScreenState = screenStateOk;
 mixin class ScreenState {
-  final ValueNotifier<ScreenStateEnum> _screenState = ValueNotifier(ScreenStateEnum.OK);
-  ScreenStateEnum screenStateLoading = ScreenStateEnum.LOADING;
-  ScreenStateEnum screenStateOk = ScreenStateEnum.OK;
-  ScreenStateEnum screenStateError = ScreenStateEnum.ERROR;
+  final ValueNotifier<ScreenStateEnum> _screenState = ValueNotifier(ScreenStateEnum.ok);
+  ScreenStateEnum screenStateLoading = ScreenStateEnum.loading;
+  ScreenStateEnum screenStateOk = ScreenStateEnum.ok;
+  ScreenStateEnum screenStateError = ScreenStateEnum.error;
 
   ScreenStateEnum get getScreenState => _screenState.value;
 

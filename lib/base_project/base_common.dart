@@ -10,10 +10,10 @@ mixin BaseCommon {
   static ColorUi get initColor => ColorUi();
 
   void saveToken(String value) {
-    Global.setString(MyConfig.TOKEN_STRING_KEY, value);
+    Global.setString(MyConfig.tokenStringKey, value);
   }
 
-  void clearToken() => Global.setString(MyConfig.TOKEN_STRING_KEY, "");
+  void clearToken() => Global.setString(MyConfig.tokenStringKey, "");
 
 }
 

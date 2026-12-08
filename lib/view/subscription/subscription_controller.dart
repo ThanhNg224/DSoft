@@ -68,7 +68,7 @@ class SubscriptionController extends BaseController with Repository {
 
   void onPaymentWithIOS(Package pkg) async {
     try {
-      await Purchases.purchasePackage(pkg);
+      await Purchases.purchase(PurchaseParams.package(pkg));
       final customerInfo = await Purchases.getCustomerInfo();
       loadingFullScreen();
       final transactions = customerInfo.nonSubscriptionTransactions;

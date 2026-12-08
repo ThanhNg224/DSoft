@@ -20,7 +20,6 @@ class SpaAddEditController extends BaseController<spa.Data> with Repository {
   @override
   void onInitState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      print(args);
       if(args == null) return;
       context.read<SpaAddEditBloc>().add(SetTitleViewSpaAddEditEvent(
         titleAppBar: "Cập nhật cơ sở kinh doanh",

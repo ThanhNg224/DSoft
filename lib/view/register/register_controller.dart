@@ -105,7 +105,6 @@ class RegisterController extends BaseController with Repository {
             title: "Tài khoản của bạn đã được tạo thành công",
             subTitle: "Hãy đăng nhập để bắt đầu sử dụng ứng dụng và khám phá những tính năng hấp dẫn.",
             action: () {
-              print("Login");
               findController<LoginController>()
                   .onLogin(tNumber.text, tPassWord.text);
             }

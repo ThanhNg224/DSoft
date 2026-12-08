@@ -38,7 +38,7 @@ Use Flutter 3.29.3, pinned in [.fvmrc](.fvmrc). For Android, use JDK 17, SDK 35 
 
 ```sh
 flutter pub get --enforce-lockfile
-flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
+flutter analyze --no-pub
 flutter test --no-pub
 flutter build apk --debug --no-pub
 ```
@@ -52,4 +52,4 @@ The client needs a compatible spa API and a test account for authenticated flows
 - [Booking](lib/features/booking) uses a pure snapshot/repository and a legacy API adapter. The [booking screen](lib/view/book) injects that repository through its state controller; offline tests cover retry, calendar and list views, and shop changes.
 - [Shared framework](lib/base_project/package.dart) collects reusable view, API, theme, and localization pieces used by the feature layers.
 
-The [verification workflow](.github/workflows/flutter.yml) checks the lockfile, reports existing analyzer warnings and lints while failing on errors, runs offline tests, and builds a debug APK without signing credentials. The [sign-in smoke test](test/widget_test.dart) opens the real app router without calling the API or billing SDK. Use `flutter run` on a configured emulator or device for interactive testing. No live spa API, billing, device, or release acceptance is implied.
+The [verification workflow](.github/workflows/flutter.yml) checks the lockfile, enforces whole-app analysis with warnings and lints treated as failures, runs offline tests, and builds a debug APK without signing credentials. The [sign-in smoke test](test/widget_test.dart) opens the real app router without calling the API or billing SDK. Use `flutter run` on a configured emulator or device for interactive testing. No live spa API, billing, device, or release acceptance is implied.

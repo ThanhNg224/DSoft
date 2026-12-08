@@ -45,9 +45,6 @@ class OrderCreateInfoController extends BaseController<ToOrderCreateInfo> with R
       isReceptionService = isServiceOrder && hasBedData;
       isPrepaidCard = args?.type == OrderCreateInfoType.prepaidCard;
       if(isReceptionService) onTriggerEvent<OrderCreateInfoCubit>().setBtnTitleCreateInfoCubit("Nhận khách");
-      print("isServiceOrder");
-      print(isServiceOrder);
-      print(isReceptionService);
     });
     onGetMultiple();
     super.onInitState();

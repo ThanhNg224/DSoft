@@ -110,7 +110,7 @@ class BillCollectAddController extends BaseController<collect.Data> with Reposit
   bool get _isValidator {
     String vaName = (nameCustomer.name ?? "").isEmpty ? "Vui lòng nhập khách hàng" : "";
     String vaPrice = cPrice.text.isEmpty ? "Vui lòng nhập số tiền" : "";
-    String vaStaff = (onTriggerEvent<BillCollectAddCubit>().state.choseStaff == null) ? "Vui lòng chọn nhân viên" : "";
+    String vaStaff = (onTriggerEvent<BillCollectAddCubit>().state.choseStaff.id == null) ? "Vui lòng chọn nhân viên" : "";
     onTriggerEvent<BillCollectAddCubit>().setValidatorBillCollectAdd(vaName, vaPrice, vaStaff);
     return vaName.isEmpty && vaPrice.isEmpty && vaStaff.isEmpty;
   }
@@ -129,7 +129,7 @@ class BillCollectAddController extends BaseController<collect.Data> with Reposit
       idCustomer: nameCustomer.id,
       note: cNote.text,
       id: args?.id,
-      idStaff: state.choseStaff?.id,
+      idStaff: state.choseStaff.id,
       typeCollectionBill: state.methodPayment.keyValue,
       total: cPrice.text.removeCommaMoney,
       time: state.dateTimeValue.formatDateTime(format: "HH:mm dd/MM/yyyy"),

@@ -8,27 +8,10 @@ class ServiceImagePicker {
   static const int _maxImageSize = 2048;
   static const int _compressionQuality = 70;
 
-  Future<bool> get _requestPermission async {
-    if (Platform.isAndroid) {
-      final status = await Permission.storage.status;
-      if (status.isGranted) return true;
-      final result = await Permission.storage.request();
-      return result.isGranted;
-    } else if (Platform.isIOS) {
-      final status = await Permission.photos.status;
-      if (status.isGranted) return true;
-      final result = await Permission.photos.request();
-      return result.isGranted;
-    }
-    return false;
-  }
-
-
   Future<void> openSettings() async => await openAppSettings();
 
   Future<ResultPicker> imagePicker() async {
     try {
-      // if (!await _requestPermission) return ResultPicker(isAllowed: false);
       final XFile? pickedFile = await ImagePicker().pickImage(
         source: ImageSource.gallery,
         imageQuality: 25,

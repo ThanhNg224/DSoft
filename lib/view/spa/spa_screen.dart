@@ -12,7 +12,6 @@ class SpaScreen extends BaseView<SpaController> {
 
   @override
   Widget zBuild() {
-    print(Global.getInt(Constant.numberSpa));
     return BlocBuilder<SpaBloc, SpaState>(
         builder: (context, state) {
         return Scaffold(
